@@ -23,8 +23,6 @@
 <link href="favicon.png" rel="apple-touch-icon"/>
 <meta content="JCB Maintenance Services provides professional JCB machine maintenance, breakdown assistance, repair support, and field service. Customers can submit service requests with their name, phone number, machine problem description, location, and photos. Contact manager Munshi Ram for JCB maintenance support." name="description"/>
 <link href="styles.css" rel="stylesheet"/>
-<!-- Canvas Confetti Library -->
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
     /* =========================================================
        ULTIMATE PROFESSIONAL THEME VARIABLES & MOBILE STYLES
@@ -631,6 +629,29 @@
       .menu-toggle span { width:27px; }
     }
 
+
+    /* Accessibility improvements */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #ffb700;
+      outline-offset: 3px;
+    }
+
+    .content-panel a,
+    .article-card a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
   </style>
 <meta content="ca-pub-4571845452510034" name="google-adsense-account"/>
 </head>
@@ -672,6 +693,7 @@
 <a href="tel:8052587317">8052587317</a>
 </div>
 </aside>
+<main id="main-content">
 <!-- MAIN HERO SPLIT SECTION -->
 <header class="hero">
 <div class="container">
@@ -806,6 +828,7 @@
 <!-- PRIVACY & COOKIE NOTICE -->
 
 <!-- CONTACT US -->
+</main>
 <!-- FOOTER -->
 <footer>
 <div class="container">
@@ -888,6 +911,23 @@
       if (window.scrollY > 300) btn.classList.add('show');
       else btn.classList.remove('show');
     }, { passive: true });
+
+    // Load the confetti library only after a successful form submission.
+    function loadConfetti() {
+      return new Promise((resolve, reject) => {
+        if (typeof window.confetti === 'function') {
+          resolve();
+          return;
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js';
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
 
     // GOOGLE SHEETS FORM SUBMISSION
     // The Apps Script endpoint should parse JSON from e.postData.contents.
@@ -977,9 +1017,19 @@
             statusMessage.textContent = 'Your request was sent to the submission service. This page cannot confirm that it was saved. Please call 8052587317 to confirm receipt.';
             statusMessage.style.color = 'var(--accent-yellow)';
           }
-          if (typeof confetti === 'function') {
-            confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
-          }
+          loadConfetti()
+            .then(() => {
+              if (typeof window.confetti === 'function') {
+                window.confetti({
+                  particleCount: 80,
+                  spread: 70,
+                  origin: { y: 0.6 }
+                });
+              }
+            })
+            .catch(error => {
+              console.warn('Confetti could not be loaded:', error);
+            });
         } catch (error) {
           console.error('Service request submission error:', error);
           if (statusMessage) {
