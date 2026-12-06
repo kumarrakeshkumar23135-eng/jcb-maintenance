@@ -1,13 +1,29 @@
 <!DOCTYPE html>
 
-<html data-theme="dark" lang="en">
+<html data-theme="light" lang="en">
 <head>
 <meta content="zPt_w5W5-apCJq-Bl_-NSnx_ksDoR7W9yhjMyuOWZbI" name="google-site-verification"/>
 <script async="" crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4571845452510034"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" name="viewport"/>
 <meta content="index,follow,max-image-preview:large" name="robots"/>
-<meta content="#070b14" name="theme-color"/>
+<meta content="#f1f5f9" name="theme-color"/>
+<script>
+  // First visit: use the light theme. Later visits: restore this device's choice.
+  (function () {
+    try {
+      var savedTheme = localStorage.getItem('jcb-maintenance-theme');
+      var initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', initialTheme);
+      var themeColor = initialTheme === 'dark' ? '#070b14' : '#f1f5f9';
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', themeColor);
+    } catch (error) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+
 <link href="https://jcb-maintenance.netlify.app/" rel="canonical"/>
 <title data-en="JCB Maintenance Services | Fast Field Support" data-hi="JCB मर्मत सेवाएं | त्वरित फ़ील्ड सहायता">JCB Maintenance Services | Fast Field Support</title>
 <script type="application/ld+json">
@@ -805,7 +821,7 @@
 <div class="toolbar-left">
 <a aria-label="JCB Maintenance Home" class="circular-logo header-logo" href="index.html">JM</a>
 <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" type="button">
-        ☀️ <span data-en="Day Brightness" data-hi="दिन की चमक" id="themeToggleText">Day Brightness</span>
+        ☀️ <span data-en="Night Mode" data-hi="नाइट मोड" id="themeToggleText">Night Mode</span>
 </button>
 </div>
 <div class="toolbar-right">
@@ -836,7 +852,7 @@
   <a href="index.html#customer-reviews" data-en="Customer Reviews" data-hi="ग्राहक समीक्षाएँ">Customer Reviews</a>
   <a href="index.html#Our-location" data-en="Our location" data-hi="हमारा स्थान">Our location</a>
   <a href="about.html" data-en="About Manager" data-hi="प्रबंधक के बारे में">About Manager</a>
-  <a href="about.html" data-en="About Author" data-hi="लेखक के बारे में">About Author</a>
+  <a href="author.html" data-en="About Author" data-hi="लेखक के बारे में">About Author</a>
   <div class="menu-divider"></div>
   <a href="privacy.html" data-en="Privacy Policy" data-hi="गोपनीयता नीति">Privacy Policy</a>
   <a href="terms.html" data-en="Terms &amp; Conditions" data-hi="नियम और शर्तें">Terms &amp; Conditions</a>
@@ -991,7 +1007,7 @@ JCB Maintenance helps machine owners report breakdowns, share worksite details, 
 <div class="footer-social" aria-label="Social media links">
 <a href="https://www.youtube.com/@jcb-maintenance.netlifly" target="_blank" rel="noopener">▶ YouTube</a>
 <a href="https://www.instagram.com/" target="_blank" rel="noopener">◎ Instagram</a>
-<a href="https://www.facebook.com/" target="_blank" rel="noopener">f Facebook</a>
+<a href="https://www.facebook.com/sadgurujcbworkshop" target="_blank" rel="noopener noreferrer">f Facebook</a>
 </div>
 </div>
 
@@ -1058,10 +1074,23 @@ JCB Maintenance helps machine owners report breakdowns, share worksite details, 
       const currentTheme = document.documentElement.getAttribute('data-theme');
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', newTheme);
+
+      // Remember the visitor's selection on this device.
+      try {
+        localStorage.setItem('jcb-maintenance-theme', newTheme);
+      } catch (error) {
+        // Theme switching still works if browser storage is unavailable.
+      }
+
       const themeText = document.getElementById('themeToggleText');
-      if (themeText) themeText.textContent = newTheme === 'dark' ? 'Day Brightness' : 'Night Mode';
+      if (themeText) {
+        themeText.textContent = newTheme === 'dark' ? 'Day Brightness' : 'Night Mode';
+      }
+
       const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) themeMeta.setAttribute('content', newTheme === 'dark' ? '#070b14' : '#f1f5f9');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', newTheme === 'dark' ? '#070b14' : '#f1f5f9');
+      }
     }
 
     function setLanguage(lang) {
