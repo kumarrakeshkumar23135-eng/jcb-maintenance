@@ -30,6 +30,7 @@
     :root[data-theme="dark"] {
       --bg-primary: #070b14;
       --bg-secondary: #0d1527;
+      --footer-bg: #171f33;
       --card-bg: #131d33;
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
@@ -42,6 +43,7 @@
     :root[data-theme="light"] {
       --bg-primary: #f1f5f9;
       --bg-secondary: #ffffff;
+      --footer-bg: #fffbeb;
       --card-bg: #ffffff;
       --text-primary: #0f172a;
       --text-secondary: #475569;
@@ -109,8 +111,8 @@
       box-shadow: var(--card-shadow);
       border-radius: 14px;
       padding: 18px;
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), 
-                  box-shadow 0.3s ease, 
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.3s ease,
                   border-color 0.3s ease,
                   background-color 0.3s ease;
     }
@@ -215,6 +217,7 @@
     .circular-logo {
       width: 44px;
       height: 44px;
+      flex-shrink: 0;
       border-radius: 50%;
       background: linear-gradient(135deg, #070b14, #131d33);
       border: 2px solid #ffb700;
@@ -227,6 +230,14 @@
       font-size: 16px;
       letter-spacing: 0.5px;
       margin: 0 auto 10px auto;
+    }
+
+    .header-logo {
+      width: 40px;
+      height: 40px;
+      font-size: 14px;
+      margin: 0;
+      text-decoration: none;
     }
 
     /* Clean Solid Hero Grid Layout */
@@ -429,9 +440,135 @@
 
     /* Footer Styling */
     footer {
-      background-color: var(--bg-secondary);
+      background-color: var(--footer-bg);
       border-top: 1px solid var(--border-color);
+      text-align: left;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1.15fr;
+      gap: 28px;
+      align-items: start;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .footer-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .footer-brand-row .circular-logo {
+      margin: 0;
+    }
+
+    .footer-brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .footer-brand p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .footer-col h4 {
+      margin: 0 0 12px 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .footer-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .footer-horizontal-links {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      margin-top: 4px;
+    }
+
+    .footer-horizontal-links a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .footer-horizontal-links a:hover {
+      color: var(--accent-yellow);
+      text-decoration: underline;
+    }
+
+    .footer-social {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .footer-social a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 650;
+      transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .footer-social a:hover,
+    .footer-social a:active,
+    .footer-social a:focus-visible {
+      transform: translateY(-4px);
+      border-color: var(--accent-yellow);
+      color: var(--accent-yellow);
+      box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.2);
+    }
+
+    .footer-bottom {
+      padding-top: 16px;
       text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 768px) {
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
     }
 
     /* Android Mobile & Tablet Responsive */
@@ -467,7 +604,7 @@
     .contact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; }
     .contact-actions a { text-decoration: none; }
     @media (max-width: 768px) { .article-grid { grid-template-columns: 1fr; } .nav-links { gap: 10px 14px; } }
-    
+
     /* =========================================================
        COMPACT RESPONSIVE LAYOUT: PHONE / TABLET / DESKTOP
        Keeps the same content while reducing unnecessary height.
@@ -547,7 +684,7 @@
       .whatsapp-float { right: 12px; bottom: 12px; padding: 10px 13px; font-size: 12px; }
       .back-to-top { left: 12px; bottom: 12px; width: 42px; height: 42px; }
       .footer-links { gap: 4px 12px; }
-      footer .container > p { font-size: 12px !important; }
+      .footer-bottom { font-size: 12px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -562,7 +699,7 @@
       gap: 14px; padding: 10px 18px; background: var(--bg-secondary);
       border-bottom: 1px solid var(--border-color);
     }
-    .toolbar-left, .toolbar-languages { display:flex; align-items:center; gap:10px; }
+    .toolbar-left, .toolbar-right { display:flex; align-items:center; gap:10px; }
     .site-toolbar button {
       min-height:44px; border:1px solid var(--border-color); border-radius:9px;
       padding:0 15px; background:var(--card-bg); color:var(--text-primary);
@@ -623,10 +760,11 @@
     body.menu-open { overflow:hidden; }
     @media(max-width:520px) {
       .site-toolbar { min-height:64px; padding:8px 10px; gap:7px; }
-      .toolbar-left, .toolbar-languages { gap:6px; }
+      .toolbar-left, .toolbar-right { gap:6px; }
       .site-toolbar button { min-height:40px; padding:0 10px; font-size:13px; }
       .menu-toggle { width:40px; min-width:40px; padding:7px !important; }
       .menu-toggle span { width:27px; }
+      .header-logo { width:36px; height:36px; font-size:13px; }
     }
 
 
@@ -662,19 +800,22 @@
 </a>
 <!-- Back to Top Button -->
 <button class="back-to-top" id="backToTopBtn" onclick="scrollToTop()" title="Back to top" type="button">↑</button>
-<!-- COMPACT TOP BAR: MENU, THEME AND LANGUAGE -->
+<!-- COMPACT TOP BAR: LOGO, THEME, LANGUAGE AND MENU ON RIGHT -->
 <header class="site-toolbar">
 <div class="toolbar-left">
-<button aria-controls="siteMenu" aria-expanded="false" aria-label="Open navigation menu" class="menu-toggle" id="menuToggle" onclick="toggleMenu()" title="Open menu" type="button">
-<span></span><span></span><span></span>
-</button>
+<a aria-label="JCB Maintenance Home" class="circular-logo header-logo" href="index.html">JM</a>
 <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" type="button">
         ☀️ <span data-en="Day Brightness" data-hi="दिन की चमक" id="themeToggleText">Day Brightness</span>
 </button>
 </div>
-<div aria-label="Language selection" class="toolbar-languages">
+<div class="toolbar-right">
+<div aria-label="Language selection" class="toolbar-languages" style="display:flex;align-items:center;gap:10px;">
 <button aria-label="Switch to English" onclick="setLanguage('en')" type="button">English</button>
 <button aria-label="हिन्दी भाषा चुनें" onclick="setLanguage('hi')" type="button">हिन्दी</button>
+</div>
+<button aria-controls="siteMenu" aria-expanded="false" aria-label="Open navigation menu" class="menu-toggle" id="menuToggle" onclick="toggleMenu()" title="Open menu" type="button">
+<span></span><span></span><span></span>
+</button>
 </div>
 </header>
 <!-- SLIDE-OUT NAVIGATION MENU -->
@@ -682,15 +823,34 @@
 <aside aria-hidden="true" aria-label="Website menu" class="site-menu" id="siteMenu">
 <div class="menu-heading">
 <div>
-<strong data-en="JCB Maintenance" data-hi="JCB मेंटेनेंस">JCB Maintenance</strong>
-<small data-en="Website menu" data-hi="वेबसाइट मेनू">Website menu</small>
+<strong data-en="Menu" data-hi="मेन्यू">JCB Maintenance</strong>
 </div>
 <button aria-label="Close menu" class="menu-close" onclick="closeMenu()" type="button">×</button>
 </div>
-<nav aria-label="Main navigation" class="menu-links"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="services.html">Services</a><a href="guides.html">Maintenance Guides</a><a href="contact.html">Contact Us</a><a href="faq.html">Frequently Asked Questions</a><div class="menu-divider"></div><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="disclaimer.html">Disclaimer</a></nav>
+<nav aria-label="Main navigation" class="menu-links">
+  <a href="index.html" data-en="Home" data-hi="होम">Home</a>
+  <a href="services.html" data-en="Services" data-hi="सेवाएं">Services</a>
+  <a href="guides.html" data-en="Maintenance Guides" data-hi="रखरखाव गाइड">Maintenance Guides</a>
+  <a href="contact.html" data-en="Contact Us" data-hi="संपर्क करें">Contact Us</a>
+  <a href="faq.html" data-en="Frequently Asked Questions" data-hi="अक्सर पूछे जाने वाले प्रश्न">Frequently Asked Questions</a>
+  <a href="index.html#customer-reviews" data-en="Customer Reviews" data-hi="ग्राहक समीक्षाएँ">Customer Reviews</a>
+  <a href="index.html#Our-location" data-en="Our location" data-hi="हमारा स्थान">Our location</a>
+  <a href="about.html" data-en="About Manager" data-hi="प्रबंधक के बारे में">About Manager</a>
+  <a href="about.html" data-en="About Author" data-hi="लेखक के बारे में">About Author</a>
+  <div class="menu-divider"></div>
+  <a href="privacy.html" data-en="Privacy Policy" data-hi="गोपनीयता नीति">Privacy Policy</a>
+  <a href="terms.html" data-en="Terms &amp; Conditions" data-hi="नियम और शर्तें">Terms &amp; Conditions</a>
+  <a href="disclaimer.html" data-en="Disclaimer" data-hi="अस्वीकरण">Disclaimer</a>
+</nav>
+
 <div class="menu-contact">
-<span data-en="Manager: Munshi Ram" data-hi="प्रबंधक: मुंशी राम">Manager: Munshi Ram</span>
-<a href="tel:8052587317">8052587317</a>
+  <span data-en="Manager: Munshi Ram"
+        data-hi="प्रबंधक: मुंशी राम">
+    Manager: Munshi Ram
+  </span>
+
+  <a href="tel:8052587317">8052587317</a>
+  <a href="tel:9792722510">9792722510</a>
 </div>
 </aside>
 <main id="main-content">
@@ -733,38 +893,12 @@
 <input autocomplete="tel-national" data-en-placeholder="10-digit mobile number" data-hi-placeholder="10 अंकों का मोबाइल नंबर" id="mobile" inputmode="numeric" maxlength="10" minlength="10" name="mobile" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required="" title="Enter a valid 10-digit Indian mobile number" type="tel"/>
 </div>
 <div class="field">
-<label data-en="Email address" data-hi="ईमेल पता" for="email">Email address</label>
-<input autocomplete="email" data-en-placeholder="Enter your email address" data-hi-placeholder="अपना ईमेल पता दर्ज करें" id="email" maxlength="120" name="email" placeholder="Enter your email address" type="email"/>
-</div>
-<div class="field">
 <label data-en="JCB model / machine no." data-hi="JCB मॉडल / मशीन नंबर" for="machine">JCB model / machine no.</label>
 <input data-en-placeholder="e.g. 3DX / machine number" data-hi-placeholder="जैसे 3DX / मशीन नंबर" id="machine" maxlength="100" name="machine_details" placeholder="e.g. 3DX / machine number"/>
 </div>
 <div class="field full">
 <label data-en="Worksite / machine location *" data-hi="कार्यस्थल / मशीन का स्थान *" for="location">Worksite / machine location *</label>
 <input autocomplete="street-address" data-en-placeholder="Enter worksite location" data-hi-placeholder="कार्यस्थल का स्थान दर्ज करें" id="location" maxlength="180" name="location" placeholder="Enter worksite location" required="" type="text"/>
-</div>
-<div class="field">
-<label data-en="Problem type *" data-hi="समस्या का प्रकार *" for="problem">Problem type *</label>
-<select id="problem" name="problem_type" required="">
-<option data-en="Select" data-hi="चुनें" disabled="" selected="" value="">Select</option>
-<option data-en="Engine / starting" data-hi="इंजन / स्टार्ट न होना" value="Engine / starting">Engine / starting</option>
-<option data-en="Hydraulic system" data-hi="हाइड्रोलिक सिस्टम" value="Hydraulic system">Hydraulic system</option>
-<option data-en="Electrical" data-hi="इलेक्ट्रिकल / बिजली" value="Electrical">Electrical</option>
-<option data-en="Transmission / drivetrain" data-hi="ट्रांसमिशन / ड्राइवट्रेन" value="Transmission / drivetrain">Transmission / drivetrain</option>
-<option data-en="Bucket / arm / attachment" data-hi="बकेट / आर्म / अटैचमेंट" value="Bucket / arm / attachment">Bucket / arm / attachment</option>
-<option data-en="Tyre / undercarriage" data-hi="टायर / अंडरकैरेज" value="Tyre / undercarriage">Tyre / undercarriage</option>
-<option data-en="Routine maintenance" data-hi="नियमित रखरखाव" value="Routine maintenance">Routine maintenance</option>
-<option data-en="Other" data-hi="अन्य" value="Other">Other</option>
-</select>
-</div>
-<div class="field">
-<label data-en="Priority" data-hi="प्राथमिकता" for="priority">Priority</label>
-<select id="priority" name="priority">
-<option data-en="Normal" data-hi="सामान्य">Normal</option>
-<option data-en="Machine stopped" data-hi="मशीन बंद है">Machine stopped</option>
-<option data-en="Urgent" data-hi="अत्यंत आवश्यक (Urgent)">Urgent</option>
-</select>
 </div>
 <div class="field full">
 <label data-en="Describe the problem *" data-hi="समस्या का विवरण दें *" for="description">Describe the problem *</label>
@@ -832,8 +966,50 @@
 <!-- FOOTER -->
 <footer>
 <div class="container">
+<div class="footer-grid">
+<!-- Column 1: Logo + Name Side-by-Side + 2 Sentences About Website -->
+<div class="footer-brand">
+<div class="footer-brand-row">
 <div class="circular-logo">JM</div>
-<p style="margin: 0; font-size: 14px; color: var(--text-secondary);">© 2026 JCB Maintenance Services. All Rights Reserved.</p>
+<div class="footer-brand-name" data-en="JCB Maintenance" data-hi="JCB मर्मत">JCB Maintenance</div>
+</div>
+<p data-en="JCB Maintenance helps machine owners report breakdowns, share worksite details, and request fast field support. We also share practical maintenance tips and service updates to keep JCB equipment running reliably."
+   data-hi="JCB Maintenance मशीन मालिकों को ब्रेकडाउन की जानकारी भेजने, कार्यस्थल का विवरण साझा करने और त्वरित फ़ील्ड सहायता पाने में मदद करता है। हम JCB मशीनों को सुचारू रूप से चलाने के लिए उपयोगी रखरखाव सुझाव और सेवा अपडेट भी साझा करते हैं।">
+JCB Maintenance helps machine owners report breakdowns, share worksite details, and request fast field support. We also share practical maintenance tips and service updates to keep JCB equipment running reliably.
+</p>
+</div>
+
+<!-- Column 2: Services We Offer + Social Links Below -->
+<div class="footer-col">
+<h4 data-en="Services We Offer" data-hi="हमारी सेवाएं">Services We Offer</h4>
+<ul class="footer-list">
+<li data-en="On-Site Breakdown &amp; Field Repair" data-hi="साइट पर ब्रेकडाउन और फ़ील्ड मरम्मत">On-Site Breakdown &amp; Field Repair</li>
+<li data-en="Hydraulic &amp; Engine Diagnostics" data-hi="हाइड्रोलिक और इंजन जांच">Hydraulic &amp; Engine Diagnostics</li>
+<li data-en="Routine Servicing &amp; Oil Checks" data-hi="नियमित सर्विसिंग और ऑयल जांच">Routine Servicing &amp; Oil Checks</li>
+<li data-en="Photo-Based Issue Review" data-hi="फ़ोटो आधारित समस्या समीक्षा">Photo-Based Issue Review</li>
+</ul>
+<div class="footer-social" aria-label="Social media links">
+<a href="https://www.youtube.com/@jcb-maintenance.netlifly" target="_blank" rel="noopener">▶ YouTube</a>
+<a href="https://www.instagram.com/" target="_blank" rel="noopener">◎ Instagram</a>
+<a href="https://www.facebook.com/" target="_blank" rel="noopener">f Facebook</a>
+</div>
+</div>
+
+<!-- Column 3: Horizontal Navigation Links (Heading Removed) -->
+<div class="footer-col">
+<div class="footer-horizontal-links" aria-label="Footer navigation links">
+<a href="index.html" data-en="Home" data-hi="होम">Home</a>
+<a href="services.html" data-en="Services" data-hi="सेवाएं">Services</a>
+<a href="guides.html" data-en="Maintenance Guides" data-hi="रखरखाव गाइड">Maintenance Guides</a>
+<a href="about.html" data-en="About Manager" data-hi="प्रबंधक के बारे में">About Manager</a>
+<a href="contact.html" data-en="Contact Us" data-hi="संपर्क करें">Contact Us</a>
+</div>
+</div>
+</div>
+
+<div class="footer-bottom">
+© 2026 JCB Maintenance Services. All Rights Reserved.
+</div>
 </div>
 </footer>
 <script>
@@ -989,14 +1165,14 @@
           }
 
           const formData = {
-            name: document.getElementById('name').value.trim(),
-            mobile: document.getElementById('mobile').value.trim(),
-            email: document.getElementById('email').value.trim(),
-            machine: document.getElementById('machine').value.trim(),
-            location: document.getElementById('location').value.trim(),
-            problem: document.getElementById('problem').value,
-            priority: document.getElementById('priority').value,
-            description: document.getElementById('description').value.trim(),
+            name: document.getElementById('name')?.value.trim() || '',
+            mobile: document.getElementById('mobile')?.value.trim() || '',
+            email: document.getElementById('email')?.value.trim() || '',
+            machine: document.getElementById('machine')?.value.trim() || '',
+            location: document.getElementById('location')?.value.trim() || '',
+            problem: document.getElementById('problem')?.value || '',
+            priority: document.getElementById('priority')?.value || '',
+            description: document.getElementById('description')?.value.trim() || '',
             photoBase64: photoBase64,
             photoMimeType: photoMimeType,
             photoName: photoName
