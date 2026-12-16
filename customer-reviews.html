@@ -1,0 +1,757 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Reviews | JCB Maintenance</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f5f6f8;
+  color:#222;
+}
+header{
+  background:#111827;
+  color:white;
+  padding:25px 15px;
+  text-align:center;
+}
+header h1{margin:0 0 8px}
+header p{color:#ddd;margin:0}
+.container{max-width:850px;margin:25px auto;padding:15px}
+.card,.review{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:18px;
+  box-shadow:0 2px 10px #0000000d;
+}
+h2{margin-top:0}
+input,textarea,select{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:1px solid #ddd;
+  border-radius:7px;
+  font-size:15px;
+}
+textarea{min-height:100px;resize:vertical}
+button{
+  padding:10px 14px;
+  border:0;
+  border-radius:7px;
+  cursor:pointer;
+  margin:4px 2px;
+  font-size:14px;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#f5c400;color:#111;font-weight:bold}
+.secondary{background:#eee;color:#222}
+.danger{background:#fee2e2;color:#991b1b}
+.stars{color:#f59e0b;font-size:23px;letter-spacing:2px}
+.star-input button{background:none;color:#aaa;font-size:30px}
+.star-input button.selected{color:#f59e0b}
+.review h3{margin:0 0 6px}
+.review-text{line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.review-date{color:#777;font-size:12px;margin-top:8px}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.actions button{background:#f3f4f6}
+.comment-area{margin-top:16px;padding-top:12px;border-top:1px solid #eee}
+.comment{
+  background:#f8f9fa;
+  padding:12px;
+  margin:9px 0;
+  border-radius:7px;
+  overflow-wrap:anywhere;
+}
+.reply{margin-left:22px}
+.small{font-size:12px;color:#777}
+#average{font-size:30px;font-weight:bold}
+.empty{text-align:center;color:#777;padding:25px}
+#message{margin-top:12px;font-weight:bold}
+footer{text-align:center;padding:20px;color:#777}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Customer Reviews</h1>
+  <p>JCB Maintenance – Share Your Experience</p>
+</header>
+
+<main class="container">
+
+<section class="card">
+  <h2>Customer Rating</h2>
+  <div id="average">0.0 / 5</div>
+  <div class="stars" id="averageStars">☆☆☆☆☆</div>
+  <p id="totalReviews">0 customer reviews</p>
+</section>
+
+<section class="card">
+  <h2>Write a Review</h2>
+
+  <form id="reviewForm">
+    <input id="customerName" type="text"
+      placeholder="Your name" maxlength="60" required>
+
+    <label><b>Your Rating</b></label>
+
+    <div class="star-input" id="starInput">
+      <button type="button" data-star="1">★</button>
+      <button type="button" data-star="2">★</button>
+      <button type="button" data-star="3">★</button>
+      <button type="button" data-star="4">★</button>
+      <button type="button" data-star="5">★</button>
+    </div>
+
+    <textarea id="feedback"
+      placeholder="Write your experience..."
+      maxlength="2000" required></textarea>
+
+    <button class="primary" id="submitReview" type="submit">
+      Submit Review
+    </button>
+  </form>
+
+  <div id="message" role="status"></div>
+</section>
+
+<section class="card">
+  <h2>All Customer Reviews</h2>
+
+  <select id="sortReviews">
+    <option value="recent">Most recent</option>
+    <option value="helpful">Most helpful</option>
+    <option value="highest">Highest-rated</option>
+    <option value="lowest">Lowest-rated</option>
+  </select>
+
+  <div id="reviewsList">
+    <p class="empty">Loading reviews...</p>
+  </div>
+</section>
+
+</main>
+
+<footer>© JCB Maintenance | All Rights Reserved</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  onSnapshot,
+  serverTimestamp,
+  doc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+import {
+  getAuth,
+  signInAnonymously
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+// ===================================
+// FIREBASE CONFIGURATION
+// ===================================
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBg67Hlg-Xl07pDQ_TNRityPSGnExTICPA",
+  authDomain: "customer-reviews-e5d15.firebaseapp.com",
+  projectId: "customer-reviews-e5d15",
+  storageBucket: "customer-reviews-e5d15.firebasestorage.app",
+  messagingSenderId: "1030094289956",
+  appId: "1:1030094289956:web:2218c336196b9e2078ecb1",
+  measurementId: "G-CKG463G7GP"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+let selectedRating = 0;
+let allReviews = [];
+let renderVersion = 0;
+
+const reviewsList = document.getElementById("reviewsList");
+const message = document.getElementById("message");
+
+// ===================================
+// HELPER FUNCTIONS
+// ===================================
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function stars(rating) {
+  const n = Math.max(0, Math.min(5, Number(rating) || 0));
+  return "★".repeat(n) + "☆".repeat(5-n);
+}
+
+function dateText(timestamp) {
+  if (!timestamp) return "Just now";
+  return timestamp.toDate().toLocaleString();
+}
+
+function reviewTime(review) {
+  return review.createdAt?.seconds || 0;
+}
+
+// ===================================
+// AUTHENTICATION
+// ===================================
+
+try {
+  await signInAnonymously(auth);
+} catch(error) {
+  console.error(error);
+  message.textContent =
+    "Authentication failed. Please refresh the page.";
+}
+
+// ===================================
+// STAR RATING SELECTION
+// ===================================
+
+document.querySelectorAll("#starInput button")
+.forEach(button => {
+  button.addEventListener("click", () => {
+    selectedRating = Number(button.dataset.star);
+
+    document.querySelectorAll("#starInput button")
+    .forEach(item => {
+      item.classList.toggle(
+        "selected",
+        Number(item.dataset.star) <= selectedRating
+      );
+    });
+  });
+});
+
+// ===================================
+// SUBMIT REVIEW
+// ===================================
+
+document.getElementById("reviewForm")
+.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  if (!auth.currentUser) {
+    message.textContent = "Please wait for authentication.";
+    return;
+  }
+
+  const name =
+    document.getElementById("customerName").value.trim();
+
+  const feedback =
+    document.getElementById("feedback").value.trim();
+
+  if (!name || !feedback || selectedRating < 1) {
+    message.textContent =
+      "Please enter your name, rating and review.";
+    return;
+  }
+
+  const button = document.getElementById("submitReview");
+  button.disabled = true;
+  message.textContent = "Submitting your review...";
+
+  try {
+    await addDoc(collection(db, "reviews"), {
+      name,
+      feedback,
+      rating: selectedRating,
+      createdAt: serverTimestamp()
+    });
+
+    event.target.reset();
+    selectedRating = 0;
+
+    document.querySelectorAll("#starInput button")
+    .forEach(item => item.classList.remove("selected"));
+
+    message.textContent =
+      "Thank you! Your review has been published.";
+
+  } catch(error) {
+    console.error(error);
+    message.textContent =
+      "Review could not be submitted. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// ===================================
+// LIVE REVIEWS FROM FIRESTORE
+// ===================================
+
+onSnapshot(
+  collection(db, "reviews"),
+  snapshot => {
+
+    allReviews = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    updateSummary();
+    showReviews();
+
+  },
+  error => {
+    console.error(error);
+    reviewsList.innerHTML =
+      '<p class="empty">Unable to load reviews. Check Firebase rules.</p>';
+  }
+);
+
+// ===================================
+// AVERAGE RATING
+// ===================================
+
+function updateSummary() {
+
+  const total = allReviews.length;
+
+  const average = total
+    ? allReviews.reduce(
+        (sum, review) => sum + (Number(review.rating) || 0), 0
+      ) / total
+    : 0;
+
+  document.getElementById("average").textContent =
+    average.toFixed(1) + " / 5";
+
+  document.getElementById("averageStars").textContent =
+    stars(Math.round(average));
+
+  document.getElementById("totalReviews").textContent =
+    total + (total === 1
+      ? " customer review"
+      : " customer reviews");
+}
+
+// ===================================
+// SORT REVIEWS
+// ===================================
+
+document.getElementById("sortReviews")
+.addEventListener("change", showReviews);
+
+async function showReviews() {
+
+  const currentVersion = ++renderVersion;
+  const mode = document.getElementById("sortReviews").value;
+
+  reviewsList.innerHTML = "";
+
+  if (!allReviews.length) {
+    reviewsList.innerHTML =
+      '<p class="empty">No reviews yet. Be the first to review!</p>';
+    return;
+  }
+
+  const enriched = await Promise.all(
+    allReviews.map(async review => {
+
+      try {
+        const votesSnapshot = await getDocs(
+          collection(db, "reviews", review.id, "votes")
+        );
+
+        const votes = votesSnapshot.docs.map(d => d.data());
+
+        return {
+          ...review,
+          likes: votes.filter(v => v.type === "like").length,
+          dislikes: votes.filter(v => v.type === "dislike").length
+        };
+
+      } catch(error) {
+        console.error(error);
+        return {...review, likes:0, dislikes:0};
+      }
+
+    })
+  );
+
+  if (currentVersion !== renderVersion) return;
+
+  if (mode === "highest") {
+    enriched.sort((a,b) => b.rating-a.rating);
+  } else if (mode === "lowest") {
+    enriched.sort((a,b) => a.rating-b.rating);
+  } else if (mode === "helpful") {
+    enriched.sort((a,b) =>
+      (b.likes-b.dislikes)-(a.likes-a.dislikes)
+    );
+  } else {
+    enriched.sort((a,b) => reviewTime(b)-reviewTime(a));
+  }
+
+  for (const review of enriched) {
+    if (currentVersion !== renderVersion) return;
+    await renderReview(review);
+  }
+}
+
+// ===================================
+// DISPLAY INDIVIDUAL REVIEW
+// ===================================
+
+async function renderReview(review) {
+
+  const card = document.createElement("article");
+  card.className = "review";
+
+  const hasVoted = !!(
+    auth.currentUser &&
+    localStorage.getItem("voted_" + review.id)
+  );
+
+  card.innerHTML = `
+    <h3>${escapeHTML(review.name)}</h3>
+
+    <div class="stars">${stars(review.rating)}</div>
+
+    <p class="review-text">${escapeHTML(review.feedback)}</p>
+
+    <div class="review-date">
+      ${escapeHTML(dateText(review.createdAt))}
+    </div>
+
+    <div class="actions">
+      <button data-action="like">
+        👍 Like (${review.likes})
+      </button>
+
+      <button data-action="dislike">
+        👎 Dislike (${review.dislikes})
+      </button>
+
+      <button data-action="report">
+        🚩 Report
+      </button>
+    </div>
+
+    <div class="comment-area">
+      <b>Comments</b>
+      <div class="comments">Loading comments...</div>
+
+      <form class="commentForm">
+        <input name="commentName"
+          placeholder="Your name" maxlength="60" required>
+
+        <input name="commentText"
+          placeholder="Write a comment..." maxlength="1000" required>
+
+        <button class="primary" type="submit">
+          Post Comment
+        </button>
+      </form>
+    </div>
+  `;
+
+  reviewsList.appendChild(card);
+
+  const likeButton =
+    card.querySelector('[data-action="like"]');
+
+  const dislikeButton =
+    card.querySelector('[data-action="dislike"]');
+
+  if (hasVoted) {
+    likeButton.disabled = true;
+    dislikeButton.disabled = true;
+  }
+
+  likeButton.onclick = () =>
+    addVote(review.id, "like", likeButton, dislikeButton);
+
+  dislikeButton.onclick = () =>
+    addVote(review.id, "dislike", likeButton, dislikeButton);
+
+  card.querySelector('[data-action="report"]').onclick =
+    () => reportReview(review.id);
+
+  card.querySelector(".commentForm").onsubmit =
+    event => addComment(event, review.id);
+
+  await loadComments(card, review.id);
+}
+
+// ===================================
+// LIKE AND DISLIKE
+// ===================================
+
+async function addVote(reviewId, type, likeButton, dislikeButton) {
+
+  if (!auth.currentUser) {
+    alert("Please wait for authentication.");
+    return;
+  }
+
+  const key = "voted_" + reviewId;
+
+  if (localStorage.getItem(key)) {
+    alert("You have already voted on this review.");
+    return;
+  }
+
+  likeButton.disabled = true;
+  dislikeButton.disabled = true;
+
+  try {
+
+    await setDoc(
+      doc(
+        db,
+        "reviews",
+        reviewId,
+        "votes",
+        auth.currentUser.uid
+      ),
+      {
+        type,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    localStorage.setItem(key, type);
+
+    showReviews();
+
+  } catch(error) {
+
+    console.error(error);
+    alert("Vote could not be saved. You may have already voted.");
+
+    likeButton.disabled = false;
+    dislikeButton.disabled = false;
+  }
+}
+
+// ===================================
+// REPORT REVIEW
+// ===================================
+
+async function reportReview(reviewId) {
+
+  if (!auth.currentUser) return;
+
+  const reason = prompt(
+    "Why are you reporting this review?"
+  );
+
+  if (!reason || !reason.trim()) return;
+
+  try {
+
+    await setDoc(
+      doc(
+        db,
+        "reviews",
+        reviewId,
+        "reports",
+        auth.currentUser.uid
+      ),
+      {
+        reason: reason.trim().slice(0,500),
+        createdAt: serverTimestamp()
+      }
+    );
+
+    alert("Your report has been submitted.");
+
+  } catch(error) {
+    console.error(error);
+    alert("Could not submit report.");
+  }
+}
+
+// ===================================
+// LOAD COMMENTS AND REPLIES
+// ===================================
+
+async function loadComments(card, reviewId) {
+
+  const area = card.querySelector(".comments");
+
+  try {
+
+    const snapshot = await getDocs(
+      collection(db, "reviews", reviewId, "comments")
+    );
+
+    const comments = snapshot.docs.map(d => ({
+      id:d.id,
+      ...d.data()
+    }));
+
+    comments.sort((a,b) =>
+      (a.createdAt?.seconds || 0) -
+      (b.createdAt?.seconds || 0)
+    );
+
+    renderComments(area, reviewId, comments);
+
+  } catch(error) {
+
+    console.error(error);
+    area.textContent = "Unable to load comments.";
+  }
+}
+
+function renderComments(area, reviewId, comments) {
+
+  area.innerHTML = "";
+
+  if (!comments.length) {
+    area.innerHTML =
+      '<p class="small">No comments yet.</p>';
+    return;
+  }
+
+  const parents = comments.filter(c => !c.parentId);
+
+  for (const comment of parents) {
+
+    const item = document.createElement("div");
+    item.className = "comment";
+
+    item.innerHTML = `
+      <b>${escapeHTML(comment.name)}</b>
+      <p>${escapeHTML(comment.text)}</p>
+      <button class="secondary replyButton">↩ Reply</button>
+    `;
+
+    const replies = comments.filter(
+      c => c.parentId === comment.id
+    );
+
+    for (const reply of replies) {
+
+      const child = document.createElement("div");
+      child.className = "comment reply";
+
+      child.innerHTML = `
+        <b>${escapeHTML(reply.name)}</b>
+        <p>${escapeHTML(reply.text)}</p>
+      `;
+
+      item.appendChild(child);
+    }
+
+    item.querySelector(".replyButton").onclick = async () => {
+
+      const name = prompt("Enter your name:");
+      if (!name || !name.trim()) return;
+
+      const text = prompt("Write your reply:");
+      if (!text || !text.trim()) return;
+
+      await addCommentData(
+        reviewId,
+        name,
+        text,
+        comment.id
+      );
+    };
+
+    area.appendChild(item);
+  }
+}
+
+// ===================================
+// ADD COMMENTS AND REPLIES
+// ===================================
+
+async function addCommentData(reviewId, name, text, parentId=null) {
+
+  if (!auth.currentUser) {
+    alert("Please wait for authentication.");
+    return;
+  }
+
+  const data = {
+    name:name.trim().slice(0,60),
+    text:text.trim().slice(0,1000),
+    createdAt:serverTimestamp()
+  };
+
+  if (parentId) {
+    data.parentId = parentId;
+  }
+
+  try {
+
+    await addDoc(
+      collection(db, "reviews", reviewId, "comments"),
+      data
+    );
+
+    return true;
+
+  } catch(error) {
+
+    console.error(error);
+    alert("Comment could not be saved.");
+    return false;
+  }
+}
+
+async function addComment(event, reviewId) {
+
+  event.preventDefault();
+
+  const form = event.target;
+
+  const name = form.elements.commentName.value.trim();
+  const text = form.elements.commentText.value.trim();
+
+  if (!name || !text) return;
+
+  const button = form.querySelector("button");
+  button.disabled = true;
+
+  const success = await addCommentData(
+    reviewId,
+    name,
+    text
+  );
+
+  if (success) {
+    form.reset();
+    const card = form.closest(".review");
+    await loadComments(card, reviewId);
+  }
+
+  button.disabled = false;
+}
+
+</script>
+
+</body>
+</html>
